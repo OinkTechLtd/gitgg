@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const fetch = (...args) => import('node-fetch').then(({default: fetch}) => fetch(...args));
 require('dotenv').config();
 
@@ -8,6 +9,9 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
+
+// Serve static files from the dist directory (must be before other routes)
+app.use(express.static(path.join(__dirname, '../dist')));
 
 // Store rendered pages in memory (in production, use Redis or database)
 const renderedPages = new Map();
@@ -125,6 +129,11 @@ app.get('/view/:shareId', (req, res) => {
 // Health check
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', message: 'GitGG API is running' });
+});
+
+// Handle SPA routing - serve index.html for all other routes (must be last)
+app.use((req, res) => {
+    res.sendFile(path.join(__dirname, '../dist/index.html'));
 });
 
 app.listen(PORT, () => {
