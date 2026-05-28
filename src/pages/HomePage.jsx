@@ -23,6 +23,14 @@ export default function HomePage() {
         body: JSON.stringify({ repoUrl, branch, filePath }),
       });
 
+      // Проверка типа контента перед парсингом JSON
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        const text = await response.text();
+        console.error('Получен не JSON ответ:', text.substring(0, 200));
+        throw new Error('Сервер вернул некорректный ответ. Убедитесь, что сервер запущен на порту 3000.');
+      }
+
       const data = await response.json();
 
       if (!response.ok) {
